@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mZabytek – zgłoszenie znaleziska (prototyp)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f3f7;--sf:#fff;--ink:#111216;--i2:#5f6270;--hair:#e3e5eb;--red:#dc143c;--rw:#fdecef;--ok:#2e7d32;--okw:#e9f5ea;--wn:#9a5a00;--wnw:#fff3df;--out:#d9dce4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101116;--sf:#1b1c22;--ink:#f1f2f5;--i2:#a9acb8;--hair:#2c2e37;--red:#e8294f;--rw:#3a1620;--ok:#6fcf74;--okw:#16301a;--wn:#f0b45a;--wnw:#35280f;--out:#0a0a0d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101116;--sf:#1b1c22;--ink:#f1f2f5;--i2:#a9acb8;--hair:#2c2e37;--red:#e8294f;--rw:#3a1620;--ok:#6fcf74;--okw:#16301a;--wn:#f0b45a;--wnw:#35280f;--out:#0a0a0d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--out);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;display:flex;justify-content:center;align-items:center;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,textarea,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+.phone{width:390px;max-width:100%;height:100%;max-height:844px;background:var(--bg);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #16171a,0 40px 80px -20px rgba(20,22,30,.45)}
+@media (max-width:520px){.phone{border-radius:0;box-shadow:none;max-height:none}}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px 6px;font-weight:600}
+.top #bk{width:36px;height:36px;font-size:28px;line-height:30px;border-radius:50%}
+.top .sp{flex:1}.top small{color:var(--i2);font-weight:500;font-size:13px}
+.scr{flex:1;display:flex;flex-direction:column;min-height:0}
+.body{flex:1;overflow-y:auto;padding:4px 16px 12px}
+.foot{padding:8px 16px 16px}
+h1{font-size:26px;line-height:32px;letter-spacing:-.02em;margin:8px 0 6px}
+.sub{color:var(--i2);font-size:15px;line-height:21px;margin:0 0 14px}
+.card{background:var(--sf);border-radius:18px;padding:12px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,25,60,.06)}
+.card h2{font-size:15px;margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+.tag{font-size:12px;font-weight:600;color:var(--ok);background:var(--okw);border-radius:8px;padding:2px 8px;margin-left:auto}
+.tag.w{color:var(--wn);background:var(--wnw)}
+.row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--hair);font-size:14px;line-height:19px}
+.row:first-of-type{border-top:0}.row span{color:var(--i2);flex:none}.row b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.flag{background:var(--wnw);color:var(--wn);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:19px;margin:8px 0 12px}
+.flag.e{background:var(--rw);color:var(--red)}
+.note{font-size:12.5px;line-height:17px;color:var(--i2);margin:0 2px 12px}
+.btn{width:100%;height:50px;border-radius:14px;background:var(--red);color:#fff;font-weight:600;font-size:16px}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.g{background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair);height:44px;font-size:15px}
+.btn.s{height:46px;font-size:15px}
+a.btn{display:grid;place-items:center;text-decoration:none;cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--hair)}
+.rule:first-of-type{border-top:0}.rule i{flex:none;width:34px;height:34px;border-radius:10px;background:var(--rw);color:var(--red);display:grid;place-items:center;font-style:normal;font-weight:700}
+.rule b{display:block;font-size:15px}.rule span{font-size:13.5px;color:var(--i2)}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:18px;line-height:28px}
+.thumbs.ro{margin:8px 0 0}.thumbs.ro .th{border-radius:10px}
+#map{height:250px;border-radius:14px;margin:10px 0;position:relative;z-index:0;background:var(--bg)}
+#map.nomap{display:grid;place-items:center;text-align:center;padding:16px;color:var(--i2);font-size:14px}
+.pin i{display:block;width:26px;height:26px;border-radius:50%;background:#dc143c;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.55)}
+.sk{color:var(--i2);font-size:14px;padding:6px 0;margin:0}
+.lnk{color:var(--red);font-size:13px;text-decoration:underline;margin:6px 2px 0;cursor:pointer}
+details.ll{margin-top:8px}details.ll summary{list-style:none}details.ll summary::-webkit-details-marker{display:none}
+.txt{width:100%;height:46px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);padding:0 12px;font-size:15px}
+.msg{max-width:86%;font-size:15.5px;line-height:22px;margin:0 0 10px;overflow-wrap:anywhere}
+.msg.u{margin-left:auto;background:var(--red);color:#fff;padding:9px 14px;border-radius:20px 20px 6px 20px}
+.msg.b{padding:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips button{background:var(--sf);border-radius:20px;padding:9px 15px;font-size:15px;box-shadow:0 1px 2px rgba(15,25,60,.06)}
+.chips button:hover{box-shadow:inset 0 0 0 1.5px var(--red)}
+.in{display:flex;gap:8px;align-items:flex-end;background:var(--sf);border-radius:22px;padding:6px 6px 6px 14px;box-shadow:0 1px 2px rgba(15,25,60,.06)}
+.in textarea{flex:1;border:0;background:none;resize:none;height:64px;padding:6px 0;outline-offset:0}
+.in button{width:40px;height:40px;border-radius:50%;background:var(--rw);color:var(--red);font-size:18px;flex:none}
+.in .snd{background:var(--red);color:#fff}
+.in #mic.on{background:var(--red);color:#fff}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--hair);font-size:15px;line-height:21px}
+.ck:first-child{border-top:0}.ck input{width:22px;height:22px;margin:0;accent-color:var(--red);flex:none}
+.ck input:checked+span{color:var(--i2);text-decoration:line-through}
+.cnt{font-size:13.5px;font-weight:600;margin:0 2px 10px}
+textarea.ed{width:100%;height:150px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:14.5px;line-height:21px;resize:vertical}
+.okc{width:64px;height:64px;border-radius:50%;background:var(--okw);color:var(--ok);display:grid;place-items:center;font-size:32px;margin:8px auto 10px}
+.ctr{text-align:center}.cd{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+pre{margin:8px 0 0;padding:10px;border-radius:12px;background:var(--bg);font-size:11.5px;line-height:16px;overflow:auto;max-height:240px;text-align:left}
+</style></head>
+<body>
+<main class="phone">
+<header class="top"><button id="bk" aria-label="Wstecz" onclick="go(i-1)">‹</button><span>mZabytek</span><span class="sp"></span><small id="st">1 / 6</small></header>
+
+<!-- 1. Zasady -->
+<section class="scr"><div class="body">
+<h1>Odkryto coś w ziemi?</h1>
+<p class="sub">Zgłoś znalezisko właściwemu konserwatorowi zabytków w kilka minut. Najpierw trzy zasady:</p>
+<div class="card">
+<div class="rule"><i>1</i><div><b>Wstrzymaj prace</b><span>Wszystko, co może uszkodzić przedmiot lub miejsce.</span></div></div>
+<div class="rule"><i>2</i><div><b>Nie wyjmuj na siłę</b><span>Kontekst w warstwie to połowa informacji o znalezisku.</span></div></div>
+<div class="rule"><i>3</i><div><b>Nie czyść</b><span>Ani szczotką, ani wodą, ani środkami chemicznymi.</span></div></div>
+</div>
+<div class="flag" style="margin-top:0">Zawiadomienie ma być „niezwłoczne” (art. 32 ustawy o ochronie zabytków). Aplikacja zapisze dokładny czas zgłoszenia.</div>
+<p class="note">Prototyp koncepcji modułu mObywatela. Działa w samej przeglądarce i nie wysyła zgłoszenia do żadnego urzędu: na końcu przygotuje paczkę do pobrania.</p>
+</div><div class="foot"><button class="btn" onclick="go(1)">Rozpocznij zgłoszenie</button></div></section>
+
+<!-- 2. Zdjęcie i miejsce -->
+<section class="scr" hidden><div class="body">
+<h1>Zdjęcie i miejsce</h1>
+<p class="sub">Połóż obok przedmiotu monetę lub miarkę, żeby było widać skalę. Miejsce ustalimy z GPS albo wskażesz je na mapie.</p>
+<div class="card"><h2>Zdjęcia<span class="tag w" id="pt">0 / 6</span></h2>
+<div class="thumbs" id="th" hidden></div>
+<div class="pair"><button class="btn s" id="bCam">📷 Zrób zdjęcie</button><button class="btn s g" id="bLib">🖼 Z biblioteki</button></div>
+<p class="flag e" id="perr" hidden role="alert"></p>
+<input class="vh" type="file" id="fCam" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+<input class="vh" type="file" id="fLib" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+</div>
+<div class="card"><h2>Miejsce znaleziska<span class="tag w" id="lt">nie wybrano</span></h2>
+<button class="btn s" id="bGps">📍 Użyj mojej lokalizacji</button>
+<p class="note" style="margin:8px 2px 0">Albo dotknij mapy w miejscu znaleziska. Znacznik można przeciągnąć.</p>
+<div id="map" role="application" aria-label="Mapa: wskaż miejsce znaleziska"></div>
+<details class="ll"><summary class="lnk">Wpisz współrzędne ręcznie</summary>
+<div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input class="txt" id="ll" type="text" inputmode="decimal" placeholder="52.0731, 21.4410" aria-label="Współrzędne: szerokość i długość geograficzna"><button class="btn s g" id="bLl" style="width:auto;padding:0 16px">Użyj</button></div></details>
+<p class="flag" id="lwarn" hidden></p>
+<p class="sk" id="lmsg" hidden role="status"></p>
+<div id="lrows" hidden></div>
+</div>
+<p class="note">Priorytet zgłoszenia ustala serwer urzędu na podstawie położenia. Nie pokazujemy nikomu lokalizacji stanowisk archeologicznych. W tym prototypie priorytetu nie ma.</p>
+</div><div class="foot"><p class="note" id="h1" hidden role="status" style="margin:0 2px 8px"></p><button class="btn" id="n1" disabled onclick="go(2)">Dalej: opisz sytuację</button></div></section>
+
+<!-- 3. Czat z Bielikiem (w prototypie oskryptowany) -->
+<section class="scr" hidden><div class="body">
+<div id="ms" aria-live="polite"></div><div id="ch" class="chips"></div>
+</div><div class="foot">
+<div class="in" id="in"><textarea id="tx" aria-label="Opisz, co się stało" placeholder="Opisz własnymi słowami, co się stało…"></textarea><button id="mic" onclick="mic()" aria-label="Dyktuj">🎤</button><button class="snd" onclick="send()" aria-label="Wyślij">➤</button></div>
+<button class="btn" id="n2" hidden onclick="go(3)">Dalej: co zrobić teraz</button>
+<p class="note" style="margin:8px 2px 0">Prototyp: Bielik jest tu oskryptowany (stałe pytania, bez modelu językowego). W pełnej wersji porządkowałby Twoje słowa, nie oceniając, czy to zabytek. Decyzję podejmuje konserwator.</p>
+</div></section>
+
+<!-- 4. Lista kroków z oświadczeniem -->
+<section class="scr" hidden><div class="body">
+<h1>Zrób to teraz, na miejscu</h1>
+<p class="sub">Zaznacz każdy krok, gdy go wykonasz. Dalej przejdziesz dopiero po zaznaczeniu wszystkich.</p>
+<div class="card" id="ck"></div>
+<p class="cnt" id="cnt" role="status" aria-live="polite"></p>
+<div class="flag" style="margin-top:0">Zaznaczając wszystkie kroki, oświadczasz, że zostały wykonane. Oświadczenie zapiszemy w zgłoszeniu razem z godziną.</div>
+<p class="note">Podstawa: art. 32 ust. 1 ustawy o ochronie zabytków i opiece nad zabytkami oraz poradnik na gov.pl „Przypadkowe znalezienie zabytku”.</p>
+</div><div class="foot"><p class="note" id="h3" role="status" style="margin:0 2px 8px"></p><button class="btn" id="n3" disabled onclick="declare()">Oświadczam, że wykonano te kroki</button></div></section>
+
+<!-- 5. Sprawdź i podpisz -->
+<section class="scr" hidden><div class="body">
+<h1>Sprawdź i podpisz</h1>
+<p class="sub">Dane z rejestrów są oddzielone od Twojej relacji.</p>
+<div class="card"><h2>Dane zweryfikowane<span class="tag">automatycznie</span></h2>
+<div id="rv"></div><div class="thumbs ro" id="rth"></div></div>
+<div class="card"><h2>Twoja relacja<span class="tag w">do weryfikacji przez WKZ</span></h2>
+<textarea class="ed" id="ta" aria-label="Relacja zgłaszającego"></textarea>
+<button class="lnk" onclick="regen()">Przywróć tekst złożony automatycznie</button>
+<p class="note" style="margin:6px 0 0">Tekst złożyliśmy z Twoich słów i odpowiedzi. Możesz poprawić każde słowo. Wstępne zgłoszenie obywatelskie.</p></div>
+</div><div class="foot"><p class="flag e" id="serr" hidden role="alert" style="margin:0 0 8px"></p><p class="note" style="margin:0 2px 8px">Prototyp: zgłoszenie nie zostanie wysłane do urzędu. Przygotujemy tylko paczkę do pobrania.</p><button class="btn" id="n5" onclick="wyslij()">Podpisz i wyślij do WKZ</button></div></section>
+
+<!-- 6. Gotowe -->
+<section class="scr" hidden><div class="body ctr">
+<div class="okc">✓</div>
+<h1>Zgłoszenie gotowe</h1>
+<p class="sub">To symulacja: nic nie zostało wysłane do urzędu. W pełnej wersji dostałbyś tu UPO, czyli dowód niezwłocznego zawiadomienia.</p>
+<div class="card" style="text-align:left"><div class="row"><span>Numer zgłoszenia</span><b id="upo"></b></div><div class="row"><span>Utworzono</span><b id="t0"></b></div><div class="row"><span>Adresat</span><b id="adr"></b></div><div class="row"><span>Zdjęcia</span><b id="fn"></b></div></div>
+<div class="card"><p class="note" style="margin:0">Czas konserwatora na oględziny</p><div class="cd" id="cd"></div><p class="note" style="margin:0">do <span id="t1"></span> (art. 32 ust. 3 i 4). Dotyczy odkrycia podczas robót. Jeśli konserwator nie zrobi oględzin w tym terminie, przerwane roboty można kontynuować.</p></div>
+<div class="card" style="text-align:left"><h2>Paczka dla urzędu</h2><p class="note" style="margin:0 0 8px">ZIP z GeoJSON do wczytania w QGIS (punkt, działka, relacja, odpowiedzi, oświadczenie) i ze zdjęciami. Prototyp niczego nie zapisuje na serwerze, więc pobierz paczkę, jeśli chcesz ją zachować. W pełnej wersji także PDF.</p><a class="btn" id="dl">Pobierz paczkę (ZIP)</a><button class="btn g" id="bjs" style="margin-top:8px">Pokaż GeoJSON</button><pre id="js" hidden></pre></div>
+<button class="btn g" onclick="restart()">Zacznij od nowa</button>
+<p class="note" style="margin-top:12px">Prototyp koncepcji, dane zgłaszającego przykładowe. To nie jest usługa administracji publicznej i nic nie zostało wysłane do urzędu. Prawdziwe znalezisko zgłoś wojewódzkiemu konserwatorowi zabytków (a gdy się nie da, wójtowi, burmistrzowi lub prezydentowi miasta).</p>
+</div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),SC=[...document.querySelectorAll('.scr')];
+const MAX=6,WAW={timeZone:'Europe/Warsaw'};
+const fdt=d=>new Date(d).toLocaleString('pl-PL',{...WAW,dateStyle:'short',timeStyle:'medium'});
+const fd=d=>new Date(d).toLocaleDateString('pl-PL',{...WAW,dateStyle:'long'});
+const inPL=(a,o)=>a>48.9&&a<55&&o>14&&o<24.3;
+const WKZ={'dolnośląskie':'Dolnośląski','kujawsko-pomorskie':'Kujawsko-Pomorski','lubelskie':'Lubelski','lubuskie':'Lubuski','łódzkie':'Łódzki','małopolskie':'Małopolski','mazowieckie':'Mazowiecki','opolskie':'Opolski','podkarpackie':'Podkarpacki','podlaskie':'Podlaski','pomorskie':'Pomorski','śląskie':'Śląski','świętokrzyskie':'Świętokrzyski','warmińsko-mazurskie':'Warmińsko-Mazurski','wielkopolskie':'Wielkopolski','zachodniopomorskie':'Zachodniopomorski'};
+const wojOf=v=>(v||'').trim().toLowerCase().replace(/^województwo\s+/,'');
+const wkzOf=v=>WKZ[wojOf(v)]?WKZ[wojOf(v)]+' Wojewódzki Konserwator Zabytków':null;
+const fresh=()=>({photos:[],pt:null,parcel:null,done:new Set(),steps:[],decl:null,gen:'',res:null,dl:null,tx:'',q:{},qi:-1,greeted:false});
+let i=0,T,seq=0,chatGen=0,rec=null,map,mk,circ,poly,S=fresh();
+
+/* ---------- pomocnicze ---------- */
+function note(sel,t){const e=$(sel);e.textContent=t||'';e.hidden=!t}
+function rows(box,list){box.replaceChildren();list.forEach(([k,v])=>{const d=document.createElement('div');d.className='row';const a=document.createElement('span'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);box.append(d)})}
+
+/* ---------- EPSG:2180 (PUWG 1992), szereg Krügera: przeliczenie jak w geo.py ---------- */
+const GK=(()=>{const a=6378137,f=1/298.257222101,n=f/(2-f),k0=.9993,E0=5e5,N0=-5300000,L0=19*Math.PI/180;
+ const A=a/(1+n)*(1+n**2/4+n**4/64);
+ const al=[n/2-2*n**2/3+5*n**3/16,13*n**2/48-3*n**3/5,61*n**3/240],be=[n/2-2*n**2/3+37*n**3/96,n**2/48+n**3/15,17*n**3/480],de=[2*n-2*n**2/3-2*n**3,7*n**2/3-8*n**3/5,56*n**3/15];
+ const sum=(c,fn)=>c.reduce((s,x,j)=>s+x*fn(j+1),0);
+ return{
+  to(lat,lon){const p=lat*Math.PI/180,l=lon*Math.PI/180-L0,c=2*Math.sqrt(n)/(1+n);
+   const t=Math.sinh(Math.atanh(Math.sin(p))-c*Math.atanh(c*Math.sin(p))),x0=Math.atan2(t,Math.cos(l)),e0=Math.atanh(Math.sin(l)/Math.sqrt(1+t*t));
+   const xi=x0+sum(al,j=>Math.sin(2*j*x0)*Math.cosh(2*j*e0)),eta=e0+sum(al,j=>Math.cos(2*j*x0)*Math.sinh(2*j*e0));
+   return[E0+k0*A*eta,N0+k0*A*xi]},
+  from(E,N){const xi=(N-N0)/(k0*A),eta=(E-E0)/(k0*A);
+   const x1=xi-sum(be,j=>Math.sin(2*j*xi)*Math.cosh(2*j*eta)),e1=eta-sum(be,j=>Math.cos(2*j*xi)*Math.sinh(2*j*eta));
+   const chi=Math.asin(Math.sin(x1)/Math.cosh(e1)),p=chi+sum(de,j=>Math.sin(2*j*chi));
+   return[p*180/Math.PI,(L0+Math.atan2(Math.sinh(e1),Math.cos(x1)))*180/Math.PI]}}})();
+
+/* ---------- działka i WKZ: ULDK (GUGiK), a gdy niedostępny, samo województwo z OSM ---------- */
+const ULDK='https://uldk.gugik.gov.pl/';
+let ord=1; // 1: xy=E,N (tak odpowiada ULDK), 0: N,E. Kolejność sprawdzamy samokalibracją: punkt musi leżeć w zwróconej działce.
+async function tfetch(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r}finally{clearTimeout(t)}}
+function ringOf(w){const m=/\(\(\(?([^()]+)\)/.exec(String(w).split(';').pop());return m?[...m[1].matchAll(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g)].map(x=>[+x[1],+x[2]]):[]}
+function inside(x,y,r){let c=false;for(let a=0,b=r.length-1;a<r.length;b=a++){const[xi,yi]=r[a],[xj,yj]=r[b];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+async function uldk(lat,lon){
+ const[E,N]=GK.to(lat,lon);
+ for(const k of [ord,1-ord]){
+  const xy=(k?E.toFixed(2)+','+N.toFixed(2):N.toFixed(2)+','+E.toFixed(2))+',2180';
+  const rows=(await(await tfetch(ULDK+'?request=GetParcelByXY&xy='+xy+'&result=id,voivodeship,county,commune,region,parcel,geom_wkt',7000)).text()).trim().split(/\r?\n/);
+  if(rows.length<2||rows[0].trim()!=='0')continue;
+  const f=rows[1].split('|');if(f.length<7)continue;
+  const rg=ringOf(f[6]); /* działka musi obejmować zgłoszony punkt — inaczej usługa odczytała osie odwrotnie i zwróciła inne miejsce */
+  if(rg.length<4||!inside(E,N,rg))continue;
+  ord=k;
+  return{src:'uldk',id:f[0],wojewodztwo:f[1],powiat:f[2],gmina:f[3],obreb:f[4],dzialka:f[5],wkz:wkzOf(f[1])||'właściwy Wojewódzki Konserwator Zabytków',
+   geojson:{type:'Polygon',coordinates:[rg.map(([e,n])=>{const[la,lo]=GK.from(e,n);return[lo,la]})]}}}
+ return null}
+async function osm(lat,lon){ // tylko województwo; współrzędne zaokrąglone do ok. 1 km, żeby nie ujawniać dokładnego miejsca
+ const j=await(await tfetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&addressdetails=1&accept-language=pl&lat='+lat.toFixed(2)+'&lon='+lon.toFixed(2),7000)).json(),a=j.address||{};
+ return a.country_code==='pl'&&wkzOf(a.state)?{src:'osm',wojewodztwo:wojOf(a.state),wkz:wkzOf(a.state)}:null}
+async function ustal(lat,lon){
+ try{const r=await uldk(lat,lon);if(r)return r}catch(e){}
+ try{return await osm(lat,lon)}catch(e){}
+ return null}
+
+/* ---------- nawigacja z bramkami ---------- */
+function ok(k){
+ if(k===1)return S.photos.length>0&&!!S.pt&&!S.pt.poza;
+ if(k===2)return !!S.tx&&!!S.q.prace&&!!S.q.obj&&!!S.q.gl;
+ if(k===3)return S.steps.length>0&&S.steps.every(t=>S.done.has(t));
+ if(k===4)return !!$('#ta').value.trim();
+ return true}
+function go(n){
+ if(n<0||n>5||(n===5&&!S.res))return;
+ for(let k=i;k<n;k++)if(!ok(k))return;
+ i=n;SC.forEach((s,k)=>s.hidden=k!==n);$('#st').textContent=(n+1)+' / 6';$('#bk').style.visibility=(n&&n<5)?'visible':'hidden';
+ SC[n].querySelector('.body').scrollTop=0;if(n!==5)clearInterval(T);
+ if(n===1)showMap();
+ if(n===2&&!S.greeted){S.greeted=true;say('b','Cześć, jestem Bielik. Opisz własnymi słowami, co się stało, a ja ułożę z tego zgłoszenie.')}
+ if(n===3)lista();if(n===4)przeglad();if(n===5)fin()}
+
+/* ---------- zdjęcia ---------- */
+async function shrink(f){
+ const u=URL.createObjectURL(f);
+ try{
+  const im=await new Promise((a,b)=>{const x=new Image();x.onload=()=>a(x);x.onerror=()=>b(new Error('decode'));x.src=u});
+  const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b)throw new Error('encode');return b
+ }finally{URL.revokeObjectURL(u)}}
+async function addFiles(files,zrodlo){
+ note('#perr','');
+ for(const f of files){
+  if(S.photos.length>=MAX){note('#perr','Maksymalnie '+MAX+' zdjęć. Usuń któreś, żeby dodać kolejne.');break}
+  try{const blob=await shrink(f);S.photos.push({blob,url:URL.createObjectURL(blob),zrodlo,data:f.lastModified?new Date(f.lastModified).toISOString():null})}
+  catch(e){note('#perr','Nie udało się wczytać pliku „'+f.name+'”. Spróbuj zdjęcia w formacie JPEG lub PNG.')}}
+ drawThumbs();chk1()}
+function drawThumbs(){
+ const box=$('#th');box.replaceChildren();
+ S.photos.forEach((p,k)=>{const d=document.createElement('div');d.className='th';const im=document.createElement('img');im.src=p.url;im.alt='Zdjęcie '+(k+1);
+  const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label','Usuń zdjęcie '+(k+1));b.onclick=()=>{URL.revokeObjectURL(p.url);S.photos.splice(k,1);drawThumbs();chk1()};d.append(im,b);box.append(d)});
+ box.hidden=!S.photos.length;const t=$('#pt');t.textContent=S.photos.length+' / '+MAX;t.className='tag'+(S.photos.length?'':' w');
+ $('#bCam').disabled=$('#bLib').disabled=S.photos.length>=MAX}
+$('#bCam').onclick=()=>$('#fCam').click();$('#bLib').onclick=()=>$('#fLib').click();
+$('#fCam').onchange=e=>{addFiles([...e.target.files],'aparat');e.target.value=''};
+$('#fLib').onchange=e=>{addFiles([...e.target.files],'biblioteka');e.target.value=''};
+
+/* ---------- miejsce: GPS, mapa albo współrzędne wpisane ręcznie ---------- */
+const probe=(u,ms)=>new Promise(r=>{const im=new Image(),t=setTimeout(()=>{im.src='';r(false)},ms);im.onload=()=>{clearTimeout(t);r(true)};im.onerror=()=>{clearTimeout(t);r(false)};im.src=u});
+function showMap(){
+ if(!window.L){const m=$('#map');m.textContent='Nie udało się wczytać mapy (potrzebny internet). Użyj lokalizacji GPS albo wpisz współrzędne.';m.classList.add('nomap');return}
+ if(!map){
+  map=L.map('map').setView([52.0,19.4],6);
+  const ortoUrl='https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTOFOTOMAPA&STYLE=default&FORMAT=image/jpeg&tileMatrixSet=EPSG:3857&tileMatrix=EPSG:3857:{z}&tileRow={y}&tileCol={x}';
+  const orto=L.tileLayer(ortoUrl,{maxZoom:21,attribution:'Źródło: GUGiK, Geoportal.gov.pl'});
+  const osmL=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const egib=L.tileLayer.wms('https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow',{layers:'dzialki,numery_dzialek,budynki',format:'image/png',transparent:true,version:'1.3.0',attribution:'EGiB: GUGiK'});
+  L.control.layers({'Ortofotomapa':orto,'OpenStreetMap':osmL},{'Działki EGiB':egib}).addTo(map);
+  // start z OpenStreetMap (zawsze dostępna); jeśli Geoportal odpowiada, przełączamy na ortofotomapę
+  probe(ortoUrl.replace('{z}',6).replace('{y}',20).replace('{x}',34),4000).then(okk=>{if(okk&&map.hasLayer(osmL)){map.removeLayer(osmL);orto.addTo(map)}});
+  map.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng,null,'mapa'));
+  if(S.pt)draw(S.pt.lat,S.pt.lon,S.pt.acc)}
+ setTimeout(()=>map.invalidateSize(),60)}
+function draw(lat,lon,acc){
+ if(!map)return;
+ if(!mk){mk=L.marker([lat,lon],{draggable:true,icon:L.divIcon({className:'pin',html:'<i></i>',iconSize:[26,26],iconAnchor:[13,13]}),keyboard:false}).addTo(map);
+  mk.on('dragend',e=>{const p=e.target.getLatLng();setPoint(p.lat,p.lng,null,'mapa')})}else mk.setLatLng([lat,lon]);
+ if(circ){circ.remove();circ=null}if(acc)circ=L.circle([lat,lon],{radius:acc,weight:1,color:'#dc143c'}).addTo(map);
+ if(poly){poly.remove();poly=null}}
+function lrows(){
+ const pt=S.pt,box=$('#lrows'),t=$('#lt');box.hidden=!pt;
+ if(!pt){t.textContent='nie wybrano';t.className='tag w';return}
+ const p=S.parcel,l=[['Współrzędne',pt.lat.toFixed(5)+'° N, '+pt.lon.toFixed(5)+'° E'+(pt.acc?' (±'+pt.acc+' m)':'')]];
+ if(p){if(p.dzialka)l.push(['Działka',p.dzialka+', obręb '+p.obreb],['Gmina',p.gmina+', '+p.powiat]);l.push(['Konserwator',p.wkz])}
+ l.push(['Czas ustalenia miejsca',fdt(pt.t)]);if(p)l.push(['Źródło',p.src==='uldk'?'GUGiK, ULDK':'OpenStreetMap (tylko województwo)']);
+ rows(box,l);t.textContent=pt.poza?'poza Polską':'ustalone';t.className='tag'+(pt.poza?' w':'')}
+function msg(t){note('#lmsg',t)}
+async function setPoint(lat,lon,acc,src){
+ const my=++seq;
+ S.pt={lat,lon,acc:acc==null?null:Math.round(acc),t:new Date().toISOString(),zrodlo:src,poza:!inPL(lat,lon)};S.parcel=null;
+ draw(lat,lon,S.pt.acc);if(map&&src!=='mapa')map.setView([lat,lon],src==='gps'?18:17);
+ note('#lwarn',S.pt.acc>50?'Dokładność GPS to tylko ±'+S.pt.acc+' m. Przesuń znacznik na mapie w miejsce znaleziska.':'');
+ lrows();chk1();
+ if(S.pt.poza){msg('Punkt jest poza Polską. Aplikacja przyjmuje zgłoszenia tylko z Polski.');return}
+ msg('Ustalam działkę i właściwego konserwatora…');
+ const r=await ustal(lat,lon);if(my!==seq)return;
+ S.parcel=r;
+ if(!r){msg('Nie udało się ustalić działki ani województwa (brak dostępu do usług GUGiK i OpenStreetMap). Miejsce zostało zapamiętane, adresata ustali urząd.');lrows();return}
+ msg(r.src==='osm'?'Usługa działek GUGiK jest teraz niedostępna, więc ustaliliśmy samo województwo.':'');lrows();
+ if(map&&r.geojson){poly=L.geoJSON(r.geojson,{style:{color:'#dc143c',weight:3,fillOpacity:.15}}).addTo(map);map.fitBounds(poly.getBounds(),{maxZoom:19,padding:[30,30]})}}
+$('#bGps').onclick=()=>{
+ if(!navigator.geolocation)return msg('Ta przeglądarka nie udostępnia lokalizacji. Wskaż miejsce na mapie lub wpisz współrzędne.');
+ if(!window.isSecureContext)return msg('GPS działa tylko przez HTTPS albo na localhost. Wskaż miejsce na mapie lub wpisz współrzędne.');
+ const b=$('#bGps');b.disabled=true;msg('Ustalam lokalizację…');
+ navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;msg('');setPoint(p.coords.latitude,p.coords.longitude,p.coords.accuracy,'gps')},
+  e=>{b.disabled=false;msg(e.code===1?'Brak zgody na lokalizację. Wskaż miejsce na mapie lub wpisz współrzędne.':'Nie udało się ustalić lokalizacji. Wskaż miejsce na mapie lub wpisz współrzędne.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+$('#bLl').onclick=()=>{
+ let m=($('#ll').value.match(/-?\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+ if(m.length<2||!isFinite(m[0])||!isFinite(m[1]))return msg('Wpisz szerokość i długość, np. 52.0731, 21.4410.');
+ if(!inPL(m[0],m[1])&&inPL(m[1],m[0]))m=[m[1],m[0]];
+ msg('');setPoint(m[0],m[1],null,'wpisane')};
+function chk1(){
+ const m=[];if(!S.photos.length)m.push('zdjęcia');if(!S.pt)m.push('miejsca');else if(S.pt.poza)m.push('miejsca w Polsce');
+ note('#h1',m.length?'Brakuje: '+m.join(' i ')+'.':'');$('#n1').disabled=!ok(1)}
+
+/* ---------- czat z Bielikiem: w prototypie oskryptowany ---------- */
+const Q=[['Dziękuję. Najpierw bezpieczeństwo: czy na działce nadal trwają prace ziemne lub budowlane?',['Trwają','Są wstrzymane'],'prace'],
+ ['Czy przedmiot jest jeszcze w ziemi, czy został wyjęty?',['Nadal w ziemi','Już wyjęty'],'obj'],
+ ['Na jakiej mniej więcej głębokości się znajdował?',['Do 0,5 m','Ok. 1 m','Głębiej niż 1 m','Nie wiem'],'gl']];
+function say(r,t){const d=document.createElement('div');d.className='msg '+r;d.textContent=t;$('#ms').append(d);d.scrollIntoView({block:'end'})}
+function ask(){
+ const my=chatGen;S.qi++;$('#ch').replaceChildren();
+ if(S.qi>=Q.length){setTimeout(()=>{if(my!==chatGen)return;say('b','Mam komplet. Ułożyłem zgłoszenie, przejrzysz je przed wysłaniem.');$('#in').hidden=true;$('#n2').hidden=false},500);return}
+ const k=S.qi;
+ setTimeout(()=>{if(my!==chatGen)return;say('b',Q[k][0]);Q[k][1].forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{S.q[Q[k][2]]=o;say('u',o);ask()};$('#ch').append(b)})},600)}
+function send(){
+ const t=$('#tx');if(t.disabled||S.qi>=0)return;const v=t.value.trim();if(!v)return;
+ if(rec)rec.stop();
+ say('u',v);t.value='';const my=chatGen;
+ if(v.length<10){setTimeout(()=>{if(my===chatGen)say('b','Napisz proszę trochę więcej: co znalazłeś i w jakich okolicznościach?')},500);return}
+ S.tx=v;t.disabled=true;ask()}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$('#mic').hidden=true;
+function mic(){
+ const t=$('#tx');if(t.disabled||!SR)return;
+ if(rec){rec.stop();return}
+ const r=new SR(),base=t.value?t.value.replace(/\s+$/,'')+' ':'';
+ r.lang='pl-PL';r.interimResults=true;r.continuous=false;rec=r;$('#mic').classList.add('on');
+ r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;t.value=base+s};
+ r.onend=r.onerror=()=>{if(rec===r)rec=null;$('#mic').classList.remove('on')};
+ try{r.start()}catch(e){rec=null;$('#mic').classList.remove('on')}}
+$('#tx').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}});
+
+/* ---------- lista kroków: bez zaznaczenia wszystkiego nie ma przejścia dalej ---------- */
+function lista(){
+ const q=S.q;
+ S.steps=[q.prace==='Trwają'?'Wstrzymaj wszystkie roboty na działce. To Twój obowiązek z art. 32.':'Nie wznawiaj robót, dopóki konserwator nie zdecyduje, co dalej.',
+  q.obj==='Nadal w ziemi'?'Nie wyjmuj przedmiotu na siłę i nie ruszaj pozostałych fragmentów w profilu wykopu.':'Odłóż przedmiot w bezpieczne, suche miejsce. Nie myj go wodą.',
+  'Nie czyść znaleziska mechanicznie ani chemicznie.','Oznacz miejsce taśmą lub kołkami i osłoń wykop przed deszczem.','Nie zasypuj wykopu i nie pozwalaj nikomu w nim grzebać.'];
+ S.done=new Set([...S.done].filter(t=>S.steps.includes(t)));
+ const box=$('#ck');box.replaceChildren();
+ S.steps.forEach(t=>{const l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');l.className='ck';c.type='checkbox';c.checked=S.done.has(t);
+  c.onchange=()=>{c.checked?S.done.add(t):S.done.delete(t);chk3()};s.textContent=t;l.append(c,s);box.append(l)});
+ chk3()}
+function chk3(){
+ const n=S.steps.filter(t=>S.done.has(t)).length,all=ok(3);
+ $('#cnt').textContent='Zaznaczono '+n+' z '+S.steps.length;
+ note('#h3',all?'':'Zaznacz wszystkie kroki, aby przejść dalej.');$('#n3').disabled=!all}
+function declare(){
+ if(!ok(3))return;
+ S.decl={tresc:'Oświadczam, że wykonano powyższe kroki.',czas:new Date().toISOString(),kroki:[...S.steps]};go(4)}
+
+/* ---------- sprawdzenie i przygotowanie paczki ---------- */
+function opis(){
+ const q=S.q;
+ const prace=q.prace==='Trwają'?'W chwili zgłoszenia prace ziemne lub budowlane trwały; zgłaszający oświadczył, że je wstrzymał.':'Prace ziemne lub budowlane są wstrzymane.';
+ const obj='Przedmiot '+(q.obj==='Już wyjęty'?'został wyjęty z ziemi.':'nadal znajduje się w ziemi.');
+ const gl=q.gl==='Nie wiem'?'Głębokość: nie podano.':'Głębokość znalezienia: '+q.gl.toLowerCase()+'.';
+ return 'Opis zgłaszającego: „'+S.tx+'”.\n'+[prace,obj,gl].join(' ')+'\nZdjęć w załączniku: '+S.photos.length+'. Zgłaszający oświadczył w aplikacji, że wykonał kroki zabezpieczające (lista w danych zgłoszenia).'}
+function regen(){S.gen=opis();$('#ta').value=S.gen;$('#n5').disabled=false}
+function przeglad(){
+ const p=S.parcel,pt=S.pt;
+ rows($('#rv'),[['Zgłaszający','Marta Nowak (mObywatel, dane przykładowe)'],
+  ['Miejsce',(p&&p.dzialka?'dz. '+p.dzialka+', obręb '+p.obreb+', gm. '+p.gmina:pt.lat.toFixed(5)+'° N, '+pt.lon.toFixed(5)+'° E')+(pt.acc?' (±'+pt.acc+' m)':'')],
+  ['Adresat',p?p.wkz:'do ustalenia po stronie urzędu'],['Zdjęcia',String(S.photos.length)],
+  ['Oświadczenie','wykonano kroki ('+S.steps.length+' z '+S.steps.length+')']]);
+ const th=$('#rth');th.replaceChildren();S.photos.forEach((ph,k)=>{const d=document.createElement('div'),im=document.createElement('img');d.className='th';im.src=ph.url;im.alt='Zdjęcie '+(k+1);d.append(im);th.append(d)});
+ const ta=$('#ta'),n=opis();if(!ta.value||ta.value===S.gen)ta.value=n;S.gen=n;$('#n5').disabled=!ta.value.trim()}
+$('#ta').addEventListener('input',()=>{$('#n5').disabled=!$('#ta').value.trim()});
+
+/* ZIP bez kompresji (STORE), żeby nie potrzebować żadnej biblioteki */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=-1;for(let k=0;k<u.length;k++)c=CRC[(c^u[k])&255]^(c>>>8);return(c^-1)>>>0};
+function zip(files){
+ const enc=new TextEncoder(),parts=[],cd=[],d=new Date();let off=0;
+ const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ for(const f of files){
+  const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length,lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46));
+  lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  parts.push(new Uint8Array(lh.buffer),nm,f.data);cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz}
+ const cds=cd.reduce((s,x)=>s+x.length,0),end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cds,true);end.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type:'application/zip'})}
+
+async function wyslij(){
+ if(!ok(1)||!ok(2)||!ok(3)||!ok(4)||!S.decl)return;
+ const b=$('#n5');note('#serr','');b.disabled=true;b.textContent='Przygotowuję…';
+ try{
+  const now=new Date(),p=x=>String(x).padStart(2,'0'),hex=[...crypto.getRandomValues(new Uint8Array(2))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const id='ZAB-'+now.getUTCFullYear()+p(now.getUTCMonth()+1)+p(now.getUTCDate())+'-'+p(now.getUTCHours())+p(now.getUTCMinutes())+p(now.getUTCSeconds())+'-'+hex,pr=S.parcel,pt=S.pt;
+  const props={id,utworzono_utc:now.toISOString(),zrodlo_czasu:'zegar urządzenia',zrodlo_polozenia:pt.zrodlo,dokladnosc_m:pt.acc,
+   status:'wstępne zgłoszenie obywatelskie, do weryfikacji przez WKZ',relacja:$('#ta').value.slice(0,4000),
+   odpowiedzi:{prace:S.q.prace,obj:S.q.obj,gl:S.q.gl},oswiadczenie:S.decl,
+   zdjecia:S.photos.map((ph,k)=>({plik:'zdjecia/foto-'+(k+1)+'.jpg',zrodlo:ph.zrodlo,data_pliku:ph.data}))};
+  const feats=[{type:'Feature',geometry:{type:'Point',coordinates:[pt.lon,pt.lat]},properties:props}];
+  if(pr){props.adresat=pr.wkz;props.wojewodztwo=pr.wojewodztwo;
+   if(pr.dzialka){props.dzialka=pr.id;props.gmina=pr.gmina;props.powiat=pr.powiat;feats.push({type:'Feature',geometry:pr.geojson,properties:{typ:'działka ewidencyjna',zrodlo:'Źródło: Główny Urząd Geodezji i Kartografii (GUGiK), Usługa Lokalizacji Działek Katastralnych (ULDK).'}})}
+   else props.zrodlo_adresata='OpenStreetMap (Nominatim), tylko województwo'}
+  const fc={type:'FeatureCollection',features:feats},txt=JSON.stringify(fc,null,1);
+  const files=[{name:id+'.geojson',data:new TextEncoder().encode(txt)}];
+  for(let k=0;k<S.photos.length;k++)files.push({name:'zdjecia/foto-'+(k+1)+'.jpg',data:new Uint8Array(await S.photos[k].blob.arrayBuffer())});
+  S.res={id,czas:now.toISOString(),txt,zip:zip(files)};go(5)
+ }catch(e){note('#serr','Nie udało się przygotować paczki: '+e.message)}
+ finally{b.textContent='Podpisz i wyślij do WKZ';b.disabled=!$('#ta').value.trim()}}
+
+/* ---------- ekran końcowy ---------- */
+function fin(){
+ const j=S.res,t0=new Date(j.czas),e=new Date(+t0+5*864e5),p=x=>String(x).padStart(2,'0');
+ $('#upo').textContent=j.id;$('#t0').textContent=fdt(t0);$('#adr').textContent=S.parcel?S.parcel.wkz:'do ustalenia po stronie urzędu';$('#fn').textContent=S.photos.length;$('#t1').textContent=fd(e);
+ const tk=()=>{const s=Math.max(0,Math.floor((e-Date.now())/1e3));$('#cd').textContent=Math.floor(s/86400)+' d '+p(Math.floor(s%86400/3600))+' h '+p(Math.floor(s%3600/60))+' min '+p(s%60)+' s'};
+ tk();clearInterval(T);T=setInterval(tk,1000);
+ $('#js').textContent=j.txt;$('#js').hidden=true;$('#bjs').textContent='Pokaż GeoJSON';
+ if(S.dl)URL.revokeObjectURL(S.dl);S.dl=URL.createObjectURL(j.zip);$('#dl').href=S.dl;$('#dl').download=j.id+'.zip'}
+$('#bjs').onclick=()=>{const h=$('#js').hidden=!$('#js').hidden;$('#bjs').textContent=h?'Pokaż GeoJSON':'Ukryj GeoJSON'};
+function restart(){
+ if(rec)rec.stop();
+ S.photos.forEach(p=>URL.revokeObjectURL(p.url));if(S.dl)URL.revokeObjectURL(S.dl);
+ S=fresh();seq++;chatGen++;$('#ta').value='';$('#ll').value='';
+ $('#ms').replaceChildren();$('#ch').replaceChildren();$('#in').hidden=false;$('#n2').hidden=true;$('#tx').disabled=false;$('#tx').value='';
+ if(mk){mk.remove();mk=null}if(circ){circ.remove();circ=null}if(poly){poly.remove();poly=null}if(map)map.setView([52.0,19.4],6);
+ note('#lwarn','');note('#perr','');note('#serr','');msg('');drawThumbs();lrows();chk1();go(0)}
+drawThumbs();chk1();go(0);
+</script>
+</body></html>
